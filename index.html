@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ADLI Case Files — City of Pharr</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;900&family=Barlow:wght@400;500;600;700&family=Permanent+Marker&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --navy:#0D1D41;--gold:#D4A853;--gold2:#F3C300;
+  --green:#00C853;--red:#FF1744;--amber:#FF8F00;
+  --bg:#07101F;--card:#0D1D41;--border:rgba(212,168,83,.22);
+}
+body{background:var(--bg);color:#fff;font-family:'Barlow',sans-serif;
+  min-height:100vh;display:flex;flex-direction:column;overflow:hidden;}
+
+/* ── HEADER ── */
+.hdr{background:linear-gradient(90deg,var(--navy) 0%,#111c38 100%);
+  border-bottom:3px solid var(--gold);
+  padding:14px 32px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.hdr-left{display:flex;align-items:center;gap:16px;}
+.hdr-badge{background:var(--gold);color:var(--navy);font-family:'Barlow Condensed',sans-serif;
+  font-weight:900;font-size:11px;letter-spacing:.2em;padding:4px 10px;border-radius:2px;}
+.hdr-title{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:clamp(18px,2.5vw,26px);
+  color:#fff;letter-spacing:.04em;}
+.hdr-title span{color:var(--gold);}
+.hdr-right{display:flex;align-items:center;gap:12px;}
+.case-dots{display:flex;gap:8px;}
+.cdot{width:10px;height:10px;border-radius:50%;border:2px solid rgba(255,255,255,.25);
+  transition:all .3s;}
+.cdot.done{background:var(--green);border-color:var(--green);}
+.cdot.active{background:var(--gold);border-color:var(--gold);box-shadow:0 0 8px var(--gold);}
+.hdr-formula{font-family:'Barlow Condensed',sans-serif;font-size:13px;
+  color:rgba(255,255,255,.45);letter-spacing:.08em;}
+.hdr-formula span{color:var(--gold);font-weight:700;}
+
+/* ── MAIN STAGE ── */
+.stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:20px 32px;position:relative;overflow:hidden;}
+
+/* ── TITLE SCREEN ── */
+.title-screen{text-align:center;animation:fadeUp .6s ease-out;}
+.ts-pre{font-family:'Barlow Condensed',sans-serif;font-size:14px;letter-spacing:.3em;
+  color:var(--gold);opacity:.8;margin-bottom:12px;text-transform:uppercase;}
+.ts-main{font-family:'Barlow Condensed',sans-serif;font-weight:900;
+  font-size:clamp(48px,7vw,88px);color:#fff;line-height:.95;
+  text-shadow:0 0 60px rgba(212,168,83,.2);}
+.ts-main .gold{color:var(--gold);}
+.ts-sub{font-size:clamp(14px,1.8vw,18px);color:rgba(255,255,255,.5);
+  margin-top:16px;letter-spacing:.06em;}
+.adli-formula{display:flex;gap:16px;justify-content:center;margin:32px 0 40px;flex-wrap:wrap;}
+.af-block{background:rgba(212,168,83,.08);border:2px solid rgba(212,168,83,.25);
+  border-radius:4px;padding:14px 20px;text-align:center;min-width:140px;}
+.af-letter{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:40px;
+  color:var(--gold);line-height:1;}
+.af-word{font-size:12px;color:rgba(255,255,255,.7);letter-spacing:.1em;margin-top:2px;}
+.af-q{font-family:'Barlow',sans-serif;font-size:11px;color:rgba(255,255,255,.4);
+  margin-top:6px;font-style:italic;}
+.start-btn{background:var(--gold);color:var(--navy);border:none;
+  font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:18px;
+  letter-spacing:.15em;padding:14px 48px;cursor:pointer;border-radius:3px;
+  transition:all .12s;text-transform:uppercase;}
+.start-btn:hover{background:var(--gold2);transform:translateY(-2px);box-shadow:0 8px 24px rgba(212,168,83,.35);}
+.start-btn:active{transform:translateY(0);}
+
+/* ── CASE SCREEN ── */
+.case-screen{width:100%;max-width:1200px;animation:fadeUp .45s ease-out;}
+.act-label{font-family:'Barlow Condensed',sans-serif;font-size:12px;letter-spacing:.3em;
+  color:rgba(255,255,255,.35);margin-bottom:6px;text-transform:uppercase;}
+.case-header{display:flex;align-items:center;gap:16px;margin-bottom:20px;}
+.case-num{background:var(--gold);color:var(--navy);font-family:'Barlow Condensed',sans-serif;
+  font-weight:900;font-size:14px;padding:4px 12px;border-radius:2px;white-space:nowrap;}
+.case-dept{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:clamp(20px,3vw,32px);
+  color:#fff;line-height:1;}
+.case-dept span{color:var(--gold);}
+
+/* ACT 1: Brief */
+.brief-card{background:linear-gradient(160deg,#12233f 0%,#0a1628 100%);
+  border:2px solid var(--border);border-radius:6px;padding:28px 36px;
+  position:relative;overflow:hidden;}
+.brief-card::before{content:'CASE FILE';position:absolute;top:14px;right:20px;
+  font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:.25em;
+  color:rgba(212,168,83,.18);}
+.brief-text{font-size:clamp(15px,2vw,20px);line-height:1.7;color:rgba(255,255,255,.88);}
+.brief-text strong{color:var(--gold);}
+.brief-prompt{margin-top:20px;font-family:'Barlow Condensed',sans-serif;font-size:14px;
+  letter-spacing:.1em;color:rgba(255,255,255,.4);font-style:italic;}
+
+/* ACT 2: Identify */
+.adli-blocks{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:12px;margin-bottom:20px;}
+.ab{background:rgba(255,255,255,.04);border:2px solid rgba(255,255,255,.1);
+  border-radius:5px;padding:18px 16px;cursor:pointer;transition:all .2s;position:relative;
+  text-align:center;}
+.ab:hover{border-color:var(--gold);background:rgba(212,168,83,.06);}
+.ab.revealed-yes{border-color:var(--green);background:rgba(0,200,83,.08);}
+.ab.revealed-partial{border-color:var(--amber);background:rgba(255,143,0,.08);}
+.ab.revealed-no{border-color:var(--red);background:rgba(255,23,68,.08);}
+.ab.built{border-color:var(--gold);background:rgba(212,168,83,.12);
+  box-shadow:0 0 20px rgba(212,168,83,.15);}
+.ab-letter{font-family:'Barlow Condensed',sans-serif;font-weight:900;
+  font-size:clamp(36px,5vw,56px);color:rgba(255,255,255,.2);line-height:1;
+  transition:color .3s;}
+.ab.revealed-yes .ab-letter,.ab.built .ab-letter{color:var(--green);}
+.ab.revealed-partial .ab-letter{color:var(--amber);}
+.ab.revealed-no .ab-letter{color:var(--red);}
+.ab-word{font-family:'Barlow Condensed',sans-serif;font-size:13px;letter-spacing:.12em;
+  color:rgba(255,255,255,.4);margin-top:2px;transition:color .3s;}
+.ab.revealed-yes .ab-word{color:var(--green);}
+.ab.revealed-partial .ab-word{color:var(--amber);}
+.ab.revealed-no .ab-word{color:var(--red);}
+.ab.built .ab-word{color:var(--gold);}
+.ab-status{font-size:18px;margin-top:6px;min-height:24px;}
+.ab-detail{font-size:clamp(11px,1.3vw,13px);color:rgba(255,255,255,.65);line-height:1.5;
+  margin-top:10px;text-align:left;display:none;border-top:1px solid rgba(255,255,255,.08);
+  padding-top:10px;}
+.ab.revealed-yes .ab-detail,.ab.revealed-partial .ab-detail,.ab.revealed-no .ab-detail{display:block;}
+.ab-instruction{text-align:center;font-family:'Barlow Condensed',sans-serif;font-size:13px;
+  letter-spacing:.1em;color:rgba(255,255,255,.3);margin-bottom:8px;}
+
+/* ACT 3: Build */
+.build-section{background:rgba(212,168,83,.05);border:2px solid rgba(212,168,83,.18);
+  border-radius:5px;padding:20px 24px;margin-top:8px;animation:fadeUp .3s;}
+.build-q{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:clamp(16px,2.2vw,22px);
+  color:#fff;margin-bottom:14px;line-height:1.3;}
+.build-opts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;}
+.bopt{background:rgba(255,255,255,.04);border:2px solid rgba(255,255,255,.12);
+  border-radius:4px;padding:14px;cursor:pointer;transition:all .12s;
+  font-size:clamp(12px,1.4vw,14px);color:rgba(255,255,255,.85);line-height:1.5;text-align:left;}
+.bopt:hover:not(:disabled){border-color:var(--gold);background:rgba(212,168,83,.07);}
+.bopt:disabled{cursor:not-allowed;}
+.bopt.correct{border-color:var(--green);background:rgba(0,200,83,.1);color:#A5D6A7;}
+.bopt.wrong{border-color:var(--red);background:rgba(255,23,68,.08);color:#FF8A80;}
+.bopt-label{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:11px;
+  letter-spacing:.15em;color:var(--gold);opacity:.7;display:block;margin-bottom:4px;}
+.build-feedback{display:none;margin-top:14px;padding:12px 16px;border-radius:4px;
+  font-size:clamp(12px,1.4vw,14px);line-height:1.6;border-left:4px solid;}
+.build-feedback.show{display:block;}
+.build-feedback.ok{border-color:var(--green);background:rgba(0,200,83,.07);color:#C8E6C9;}
+.build-feedback.no{border-color:var(--red);background:rgba(255,23,68,.06);color:#FFCDD2;}
+
+/* VERDICT */
+.verdict-screen{width:100%;max-width:1100px;animation:fadeUp .5s ease-out;}
+.verdict-title{font-family:'Barlow Condensed',sans-serif;font-weight:900;
+  font-size:clamp(24px,4vw,44px);color:#fff;margin-bottom:6px;}
+.verdict-title span{color:var(--gold);}
+.verdict-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0;}
+.vb{border-radius:5px;padding:18px 14px;text-align:center;transition:all .4s;}
+.vb.full{background:rgba(0,200,83,.1);border:2px solid var(--green);}
+.vb.partial{background:rgba(255,143,0,.1);border:2px solid var(--amber);}
+.vb.built{background:rgba(212,168,83,.12);border:2px solid var(--gold);}
+.vb.missing{background:rgba(255,23,68,.06);border:2px solid var(--red);}
+.vb-letter{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:44px;line-height:1;}
+.vb.full .vb-letter{color:var(--green);}
+.vb.partial .vb-letter{color:var(--amber);}
+.vb.built .vb-letter{color:var(--gold);}
+.vb.missing .vb-letter{color:var(--red);}
+.vb-word{font-size:11px;letter-spacing:.12em;color:rgba(255,255,255,.5);margin-top:2px;}
+.vb-verdict{font-size:clamp(11px,1.3vw,13px);color:rgba(255,255,255,.7);margin-top:8px;line-height:1.5;}
+.baldrige-sentence{background:linear-gradient(135deg,rgba(212,168,83,.1) 0%,rgba(13,29,65,.6) 100%);
+  border:2px solid rgba(212,168,83,.3);border-radius:5px;padding:18px 24px;
+  font-size:clamp(13px,1.6vw,16px);line-height:1.7;color:rgba(255,255,255,.85);
+  margin-bottom:16px;}
+.baldrige-sentence::before{content:'PHARR WAY WRITE-UP:';display:block;
+  font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:.2em;
+  color:var(--gold);opacity:.7;margin-bottom:8px;}
+.baldrige-sentence em{color:var(--gold);font-style:normal;font-weight:700;}
+
+/* NAV */
+.nav-row{display:flex;justify-content:space-between;align-items:center;
+  margin-top:20px;gap:16px;flex-wrap:wrap;}
+.nav-btn{background:transparent;border:2px solid var(--gold);color:var(--gold);
+  font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:16px;
+  letter-spacing:.1em;padding:10px 28px;cursor:pointer;border-radius:3px;
+  transition:all .12s;}
+.nav-btn:hover{background:var(--gold);color:var(--navy);}
+.nav-btn:active{transform:translate(1px,1px);}
+.nav-btn.primary{background:var(--gold);color:var(--navy);}
+.nav-btn.primary:hover{background:var(--gold2);}
+.nav-btn:disabled{opacity:.3;cursor:not-allowed;}
+.phase-pill{font-family:'Barlow Condensed',sans-serif;font-size:12px;
+  letter-spacing:.18em;color:rgba(255,255,255,.3);text-align:center;}
+
+/* ANIMATIONS */
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px);}to{opacity:1;transform:translateY(0);}}
+@keyframes pulse{0%,100%{opacity:.6;}50%{opacity:1;}}
+.pulse{animation:pulse 2s ease-in-out infinite;}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  .adli-blocks{grid-template-columns:1fr 1fr;}
+  .build-opts{grid-template-columns:1fr;}
+  .verdict-grid{grid-template-columns:1fr 1fr;}
+}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-left">
+    <div class="hdr-badge">PHARR WAY TRAINING</div>
+    <div class="hdr-title">ADLI <span>Case Files</span></div>
+  </div>
+  <div class="hdr-right">
+    <div class="hdr-formula">
+      <span>A</span>pproach · <span>D</span>eployment · <span>L</span>earning · <span>I</span>ntegration
+    </div>
+    <div class="case-dots" id="case-dots"></div>
+  </div>
+</div>
+
+<div class="stage" id="stage"></div>
+
+<script>
+// ═══════════════════════ DATA ═══════════════════════
+const CASES = [
+  {
+    id:1, dept:'Public Utilities', sub:'QR Code Vehicle Inspections',
+    color:'#00BCD4',
+    brief:`The <strong>Public Utilities Department</strong> recognized that daily vehicle safety inspections were being done inconsistently — some on paper, some skipped entirely. In 2025, Aryzbeth Saldana developed a <strong>QR code system</strong> linked to SharePoint that allows drivers to log their inspections digitally each morning. Supervisors can now download real-time compliance reports. Since launch, the Meter Reading Division has gone from <strong>68% to 83% compliance</strong> — a 15-point improvement in under six months.`,
+    brief_prompt:'What do you notice? Which ADLI letters are working here?',
+    adli:[
+      { letter:'A', word:'APPROACH', status:'yes',
+        detail:'✅ The approach is clearly defined — a QR code linked to SharePoint, used every morning before vehicles leave the yard. The method is documented and structured.',
+        build:false },
+      { letter:'D', word:'DEPLOYMENT', status:'yes',
+        detail:'✅ Deployment is strong within the Meter Reading Division — all drivers use the same system, and compliance is tracked per vehicle unit. Consistent use is demonstrated by the data.',
+        build:false },
+      { letter:'L', word:'LEARNING', status:'partial',
+        detail:'⚠️ Learning is emerging but not yet systematic. Data shows improvement and supervisors identify who needs training — but there is no formal review cycle or structured evaluation process to improve the system itself over time.',
+        build:true,
+        bq:'The department tracks compliance data. What should they add to turn this into a true Learning process?',
+        bopts:[
+          { text:'Share the compliance report at the end of the year as a summary.', correct:false,
+            fb:'Annual sharing is better than nothing, but it is too infrequent. Learning requires regular review cycles — not just year-end reporting.' },
+          { text:'Launch a STEP to evaluate why compliance gaps remain, identify root causes, and propose structured improvements to the inspection process itself.', correct:true,
+            fb:'✅ Exactly right. STEP (Study · Track · Evaluate · Propose) is the engine for Learning. Regular STEP reviews turn data into process improvement — not just compliance monitoring.' },
+          { text:'Reward the top-performing drivers each month to incentivize compliance.', correct:false,
+            fb:'Recognition is valuable but does not constitute organizational learning. ADLI Learning means systematically evaluating the process — not just motivating individuals.' }
+        ]
+      },
+      { letter:'I', word:'INTEGRATION', status:'no',
+        detail:'❌ Integration is the current gap. The QR system operates within one division. It is not yet connected to fleet management, HR performance evaluations, or other city departments that also operate vehicles.',
+        build:true,
+        bq:'How should Public Utilities build Integration for this process?',
+        bopts:[
+          { text:'Present the results at a department meeting and encourage other divisions to try it.', correct:false,
+            fb:'Informal encouragement is a start but not integration. Integration means the process is formally connected to other city systems and strategic goals — not just recommended.' },
+          { text:'Expand the system to all Public Utilities divisions and link compliance data to fleet maintenance scheduling and employee performance evaluations.', correct:true,
+            fb:'✅ That is Integration. The process connects to fleet systems, HR, and performance management — embedding vehicle safety into the organization\'s broader operating structure.' },
+          { text:'Create a training video about the QR code and post it on SharePoint.', correct:false,
+            fb:'Training materials support Deployment — not Integration. Integration is about how this process connects to and aligns with other organizational systems and strategic priorities.' }
+        ]
+      }
+    ],
+    verdict:{
+      A:'full', D:'full', L:'built', I:'built',
+      A_v:'Clearly defined QR-based digital system with documented process.',
+      D_v:'Consistently deployed across Meter Reading; compliance tracked per unit.',
+      L_v:'STEP-driven evaluation cycle to identify root causes and propose improvements.',
+      I_v:'Connected to fleet maintenance, HR evaluations, and all vehicle-operating divisions.',
+      sentence:`The Public Utilities Department <em>approaches</em> vehicle safety through a QR-code inspection system linked to SharePoint, providing real-time compliance data. The process is <em>deployed</em> consistently across the Meter Reading Division, with per-unit tracking and supervisor visibility. <em>Learning</em> occurs through structured STEP evaluations that identify root causes of compliance gaps and drive process improvements. The system is <em>integrated</em> with fleet maintenance scheduling and employee performance evaluations, connecting safety compliance to the department's broader operational and workforce goals.`
+    }
+  },
+  {
+    id:2, dept:'Pharr Connect', sub:'Digital Literacy Program',
+    color:'#00C853',
+    brief:`<strong>Pharr Connect</strong> developed a structured <strong>Digital Literacy Curriculum</strong> to address the digital divide in Pharr — providing free computer skills certification, device access, and internet navigation training to residents. The program uses trained Digital Navigators, a consistent course structure, and data tracking tools. Courses are offered across multiple sites. After each cohort, participant feedback is reviewed and curriculum adjustments are made. Outcomes — including certification rates and laptop distribution — are reported to city leadership and inform decisions about program expansion and community outreach strategy.`,
+    brief_prompt:'This is a more mature case. What ADLI do you see working?',
+    adli:[
+      { letter:'A', word:'APPROACH', status:'yes',
+        detail:'✅ The approach is fully defined — standardized curriculum, trained Digital Navigators, structured cohorts, and consistent delivery tools. The method is documented and repeatable.',
+        build:false },
+      { letter:'D', word:'DEPLOYMENT', status:'yes',
+        detail:'✅ The program is deployed across multiple sites citywide, serving diverse resident populations. Delivery is consistent regardless of location, instructor, or cohort.',
+        build:false },
+      { letter:'L', word:'LEARNING', status:'yes',
+        detail:'✅ Learning is systematic. After every cohort, feedback is collected, reviewed, and used to improve curriculum. The story of the stroke survivor led to accessibility accommodations now built into all sessions — that is organizational learning in action.',
+        build:false },
+      { letter:'I', word:'INTEGRATION', status:'yes',
+        detail:'✅ The program integrates with the city\'s strategic goals — digital equity, economic development, and quality of life. Results are reported to city leadership and inform budget and expansion decisions. Pharr Connect\'s outcomes connect directly to the city\'s PRIDE Strategic Objectives.',
+        build:false }
+    ],
+    verdict:{
+      A:'full', D:'full', L:'full', I:'full',
+      A_v:'Standardized curriculum, trained navigators, structured cohort delivery.',
+      D_v:'Deployed consistently across multiple sites serving all resident populations.',
+      L_v:'Post-cohort feedback drives curriculum updates; accessibility improvements embedded.',
+      I_v:'Aligned to strategic objectives; outcomes inform city leadership and budget decisions.',
+      sentence:`Pharr Connect <em>approaches</em> digital equity through a standardized curriculum delivered by trained Digital Navigators in structured cohorts citywide. The program is <em>deployed</em> consistently across multiple sites, ensuring equitable access regardless of neighborhood or cohort. <em>Learning</em> is systematic — post-cohort feedback drives curriculum improvements, and individual participant needs lead to permanent accessibility accommodations. The program is fully <em>integrated</em> with the city\'s strategic objectives, with outcomes reported to leadership and used to guide expansion, funding, and community outreach strategy.`
+    }
+  },
+  {
+    id:3, dept:'Office of Strategic Excellence', sub:'KPI Monthly Reporting',
+    color:'#D4A853',
+    brief:`The <strong>Office of Strategic Excellence (OSE)</strong> established a <strong>monthly KPI reporting process</strong> to track performance across all city departments. Each department submits key performance indicators monthly, which are compiled, color-coded (green/yellow/red), and reported to the City Manager's office. OSE uses the data to identify trends and flag departments that may need support. When a KPI turns red, departments are encouraged to launch a STEP to address the root cause. However, <strong>not all departments submit consistently</strong> — some participate fully, others submit late or incompletely, and a few rarely engage at all.`,
+    brief_prompt:'Where are the gaps? What is working well and what is inconsistent?',
+    adli:[
+      { letter:'A', word:'APPROACH', status:'yes',
+        detail:'✅ The approach is well-defined — monthly submission cycles, color-coded KPI dashboards, a structured template, and clear escalation when a KPI turns red. The method exists and is documented.',
+        build:false },
+      { letter:'D', word:'DEPLOYMENT', status:'partial',
+        detail:'⚠️ Deployment is inconsistent. Some departments engage fully each month while others submit late, incompletely, or rarely at all. The approach is not yet used everywhere it should be — which is the core deployment gap.',
+        build:true,
+        bq:'OSE has a great approach but inconsistent deployment. What is the right move?',
+        bopts:[
+          { text:'Send a reminder email to all departments at the start of each month.', correct:false,
+            fb:'Reminders address symptoms, not the system. Inconsistent deployment requires structural accountability — not just more communication.' },
+          { text:'Establish a formal accountability cycle: tie KPI submission to department director check-ins, track submission rates as a KPI itself, and escalate chronic non-compliance to City Manager reporting.', correct:true,
+            fb:'✅ That builds Deployment. When the process is tied to leadership accountability, tracked as its own metric, and has clear escalation — departments treat it as non-negotiable rather than optional.' },
+          { text:'Reduce the number of KPIs required so departments feel less overwhelmed.', correct:false,
+            fb:'Reducing requirements may increase short-term compliance but weakens the performance system. The goal is full deployment of a meaningful process — not a simpler one that gets ignored.' }
+        ]
+      },
+      { letter:'L', word:'LEARNING', status:'yes',
+        detail:'✅ Learning is present — red KPIs trigger STEP launches, dashboard improvements have been made based on user feedback, and OSE reviews trends over time to identify systemic issues across departments.',
+        build:false },
+      { letter:'I', word:'INTEGRATION', status:'yes',
+        detail:'✅ Integration is strong. KPI data feeds directly into the City Manager\'s strategic reports, connects to budget conversations, and aligns to the PRIDE Strategic Objectives. The reporting process is woven into how the city governs itself.',
+        build:false }
+    ],
+    verdict:{
+      A:'full', D:'built', L:'full', I:'full',
+      A_v:'Defined monthly cycle with templates, color-coding, and red-KPI escalation protocol.',
+      D_v:'Deployment strengthened through director accountability, submission rate tracking, and escalation.',
+      L_v:'STEP launches from red KPIs; dashboard improvements driven by user feedback and trend analysis.',
+      I_v:'Connected to City Manager reporting, budget decisions, and PRIDE Strategic Objectives.',
+      sentence:`The Office of Strategic Excellence <em>approaches</em> performance management through a structured monthly KPI reporting cycle with color-coded dashboards and a clear escalation protocol for underperforming indicators. <em>Deployment</em> is reinforced through director-level accountability check-ins, submission rate tracking as a KPI itself, and escalation of chronic non-compliance to City Manager reporting. <em>Learning</em> occurs through STEP-driven root cause analysis when KPIs turn red, supported by ongoing dashboard improvements informed by department feedback. The process is <em>integrated</em> into city governance — feeding the City Manager\'s strategic reports, informing budget decisions, and aligning to the city\'s PRIDE Strategic Objectives.`
+    }
+  },
+  {
+    id:4, dept:'Pharr Public Library', sub:'Braille Book Collection',
+    color:'#9C27B0',
+    brief:`A librarian at the <strong>Pharr Public Library</strong> noticed that a mother who is visually impaired and her young daughter visited regularly. The mother asked multiple times whether the library carried braille books. The request was brought to the children\'s supervisor, who worked with a book vendor to source and purchase a small braille collection. <strong>The mother was finally able to read to her child.</strong> The collection currently exists in the children\'s section of one branch. There is no formal process for requesting accessible materials, no tracking of how often the collection is used, and no plan for expanding or updating it.`,
+    brief_prompt:'A powerful story — but where is this on the ADLI maturity scale?',
+    adli:[
+      { letter:'A', word:'APPROACH', status:'partial',
+        detail:'⚠️ There is a reactive approach — a staff member identified a need and acted on it. But there is no formal, documented process for identifying and responding to accessibility gaps in the collection. The approach exists informally but is not structured or repeatable.',
+        build:true,
+        bq:'The library responded to a resident need but has no formal approach. What should they build?',
+        bopts:[
+          { text:'Celebrate the staff member\'s initiative and encourage others to do the same when they notice needs.', correct:false,
+            fb:'Individual initiative matters, but an approach requires a documented, repeatable process — not reliance on whoever happens to notice a gap. That is the difference between a good moment and a good system.' },
+          { text:'Establish a formal Accessible Materials Request process: a resident-facing intake form, a review cycle with the collection supervisor, and a defined timeline for responding to accessibility needs.', correct:true,
+            fb:'✅ That is an Approach. A documented, structured, repeatable method for identifying and responding to accessibility needs — one that does not depend on a single staff member noticing something.' },
+          { text:'Purchase more braille books immediately to expand the collection.', correct:false,
+            fb:'Purchasing more materials is a good instinct but skips the approach step. Without a defined process for identifying what to buy, who approves it, and how it is maintained — you have resources without a system.' }
+        ]
+      },
+      { letter:'D', word:'DEPLOYMENT', status:'no',
+        detail:'❌ Deployment is absent. The braille collection exists in one branch\'s children\'s section and is not catalogued, promoted, or tracked. Residents who need it may not know it exists. No other branch has been considered.',
+        build:true,
+        bq:'What does Deployment look like for an accessible library collection?',
+        bopts:[
+          { text:'Put up a flyer near the braille books so patrons know they are available.', correct:false,
+            fb:'A flyer is a small step, but Deployment means the process is used everywhere it should be — consistently and systemically. One sign in one location is not deployment.' },
+          { text:'Catalogue the braille collection in the library system, promote it through outreach to disability services organizations, and evaluate whether accessible materials should be available at all branches.', correct:true,
+            fb:'✅ That is Deployment. Making the collection findable, promoting it to those who need it, and evaluating consistent availability across the system — that is how a process reaches everyone it should serve.' },
+          { text:'Ask the original mother to spread the word to other visually impaired community members.', correct:false,
+            fb:'Word-of-mouth is not deployment. The library has a responsibility to make services findable and accessible to all — not to rely on one resident to serve as informal outreach.' }
+        ]
+      },
+      { letter:'L', word:'LEARNING', status:'no',
+        detail:'❌ Learning does not yet exist. There is no usage tracking, no feedback loop, no review of whether the collection is meeting needs, and no process to update or expand it based on data.',
+        build:true,
+        bq:'How should the Library build Learning into this process?',
+        bopts:[
+          { text:'Check in with the original family once a year to see if they are still using the collection.', correct:false,
+            fb:'One informal check-in is not a learning system. Learning requires structured data collection, regular review cycles, and a defined mechanism for using findings to improve the process.' },
+          { text:'Track collection usage data, gather patron feedback through the accessible materials request process, and use STEP to evaluate gaps and propose updates to the collection and intake process annually.', correct:true,
+            fb:'✅ That is Learning. Usage data + patron feedback + STEP-driven evaluation = a system that improves over time. The library stops reacting and starts continuously improving.' },
+          { text:'Have staff observe which patrons use the braille section and report informally to the supervisor.', correct:false,
+            fb:'Informal observation is not systematic learning. Without structured data collection and a defined review process, observations stay personal impressions — not organizational knowledge.' }
+        ]
+      },
+      { letter:'I', word:'INTEGRATION', status:'no',
+        detail:'❌ Integration is absent. Accessible materials are not connected to the library\'s broader service strategy, not aligned to the city\'s quality-of-life goals, and not coordinated with other city departments that serve residents with disabilities.',
+        build:true,
+        bq:'What would Integration look like for the Library\'s accessibility work?',
+        bopts:[
+          { text:'Include a mention of accessible collections in the library\'s annual newsletter.', correct:false,
+            fb:'Communication is not integration. Integration means the process is formally connected to strategic goals and other organizational systems — not mentioned in publications.' },
+          { text:'Align the accessible materials process to the city\'s Quality of Life Strategic Objective, coordinate with Public Health and disability services on outreach, and include accessibility metrics in the library\'s KPI reporting to OSE.', correct:true,
+            fb:'✅ That is Integration. The process connects to the city\'s strategic plan, coordinates across departments, and reports through established performance systems. Accessible library service becomes part of how the city governs — not a standalone program.' },
+          { text:'Partner with the school district to share the braille collection across buildings.', correct:false,
+            fb:'Cross-sector partnerships can be part of integration, but this alone does not connect the process to the city\'s strategic goals or performance management systems — which is where Integration lives in the Baldrige framework.' }
+        ]
+      }
+    ],
+    verdict:{
+      A:'built', D:'built', L:'built', I:'built',
+      A_v:'Formal Accessible Materials Request process with intake, review, and defined timelines.',
+      D_v:'Collection catalogued, promoted through disability services outreach, evaluated for all branches.',
+      L_v:'Usage tracking, patron feedback, and annual STEP evaluation drive collection improvements.',
+      I_v:'Aligned to Quality of Life objective; connected to Public Health outreach and OSE KPI reporting.',
+      sentence:`The Pharr Public Library <em>approaches</em> accessibility through a documented Accessible Materials Request process with resident intake, supervisor review, and defined response timelines. The process is <em>deployed</em> through library system cataloguing, proactive outreach to disability services organizations, and evaluation of consistent availability across all branches. <em>Learning</em> is driven by usage data, patron feedback, and annual STEP evaluations that identify gaps and propose improvements to both the collection and the intake process. The work is <em>integrated</em> with the city\'s Quality of Life Strategic Objective, coordinated with Public Health outreach, and reported through the library\'s KPI submissions to OSE — making accessible service a core part of how the city performs, not a one-time response.`
+    }
+  }
+];
+
+// ═══════════════════════ STATE ═══════════════════════
+let caseIdx = 0;
+let phase = 'title'; // title | brief | identify | build | verdict
+let revealedCount = 0;
+let buildQueue = []; // indices of letters that need building
+let buildStep = 0;
+let buildAnswered = {};
+
+// ═══════════════════════ RENDER DOTS ═══════════════════════
+function renderDots(){
+  const el = document.getElementById('case-dots');
+  el.innerHTML = '';
+  CASES.forEach((c,i)=>{
+    const d = document.createElement('div');
+    d.className = 'cdot' + (i<caseIdx?' done':i===caseIdx?' active':'');
+    el.appendChild(d);
+  });
+}
+
+// ═══════════════════════ TITLE ═══════════════════════
+function showTitle(){
+  phase='title'; renderDots();
+  document.getElementById('stage').innerHTML = `
+    <div class="title-screen">
+      <div class="ts-pre">City of Pharr · Pharr Way Performance Excellence</div>
+      <div class="ts-main">ADLI<br><span class="gold">Case Files</span></div>
+      <div class="ts-sub">Read the case · Identify the letters · Build what's missing</div>
+      <div class="adli-formula">
+        <div class="af-block"><div class="af-letter">A</div><div class="af-word">APPROACH</div><div class="af-q">What do we do?</div></div>
+        <div class="af-block"><div class="af-letter">D</div><div class="af-word">DEPLOYMENT</div><div class="af-q">Where do we do it?</div></div>
+        <div class="af-block"><div class="af-letter">L</div><div class="af-word">LEARNING</div><div class="af-q">How do we improve it?</div></div>
+        <div class="af-block"><div class="af-letter">I</div><div class="af-word">INTEGRATION</div><div class="af-q">How does it connect?</div></div>
+      </div>
+      <button class="start-btn" onclick="startCases()">OPEN FIRST CASE →</button>
+    </div>`;
+}
+
+// ═══════════════════════ BRIEF ═══════════════════════
+function showBrief(){
+  phase='brief'; revealedCount=0; buildQueue=[]; buildStep=0; buildAnswered={};
+  const c = CASES[caseIdx]; renderDots();
+  document.getElementById('stage').innerHTML = `
+    <div class="case-screen">
+      <div class="act-label">ACT 1 OF 3 · THE CASE</div>
+      <div class="case-header">
+        <div class="case-num">CASE ${c.id} OF ${CASES.length}</div>
+        <div class="case-dept">${c.dept} <span>— ${c.sub}</span></div>
+      </div>
+      <div class="brief-card">
+        <div class="brief-text">${c.brief}</div>
+        <div class="brief-prompt pulse">💬 ${c.brief_prompt}</div>
+      </div>
+      <div class="nav-row">
+        <div class="phase-pill">Read together · Discuss · Then advance</div>
+        <button class="nav-btn primary" onclick="showIdentify()">IDENTIFY ADLI →</button>
+      </div>
+    </div>`;
+}
+
+// ═══════════════════════ IDENTIFY ═══════════════════════
+function showIdentify(){
+  phase='identify';
+  const c = CASES[caseIdx]; renderDots();
+  // build queue of letters needing construction
+  buildQueue = c.adli.map((a,i)=>a.build?i:-1).filter(i=>i>=0);
+  let blocksHTML = c.adli.map((a,i)=>`
+    <div class="ab" id="ab${i}" onclick="revealBlock(${i})">
+      <div class="ab-letter">${a.letter}</div>
+      <div class="ab-word">${a.word}</div>
+      <div class="ab-status" id="abs${i}"></div>
+      <div class="ab-detail" id="abd${i}">${a.detail}</div>
+    </div>`).join('');
+  document.getElementById('stage').innerHTML = `
+    <div class="case-screen">
+      <div class="act-label">ACT 2 OF 3 · IDENTIFY</div>
+      <div class="case-header">
+        <div class="case-num">CASE ${c.id} OF ${CASES.length}</div>
+        <div class="case-dept">${c.dept} <span>— ${c.sub}</span></div>
+      </div>
+      <div class="ab-instruction pulse" id="ab-inst">Click each letter — discuss as a group, then reveal ↓</div>
+      <div class="adli-blocks">${blocksHTML}</div>
+      <div class="nav-row">
+        <div class="phase-pill" id="reveal-count">0 of 4 revealed</div>
+        <button class="nav-btn primary" id="build-btn" onclick="showBuild()" disabled>BUILD WHAT'S MISSING →</button>
+      </div>
+    </div>`;
+}
+
+function revealBlock(i){
+  const c = CASES[caseIdx], a = c.adli[i];
+  const el = document.getElementById('ab'+i);
+  if(el.classList.contains('revealed-yes')||el.classList.contains('revealed-partial')||el.classList.contains('revealed-no')) return;
+  const cls = a.status==='yes'?'revealed-yes':a.status==='partial'?'revealed-partial':'revealed-no';
+  el.classList.add(cls);
+  const icon = a.status==='yes'?'✅':a.status==='partial'?'⚠️':'❌';
+  document.getElementById('abs'+i).textContent = icon;
+  revealedCount++;
+  document.getElementById('reveal-count').textContent = revealedCount+' of 4 revealed';
+  if(revealedCount===4){
+    document.getElementById('ab-inst').textContent='All letters revealed. Ready to build the gaps.';
+    document.getElementById('ab-inst').classList.remove('pulse');
+    const btn = document.getElementById('build-btn');
+    btn.disabled = false;
+    // if nothing to build, change label
+    if(buildQueue.length===0) btn.textContent='SEE VERDICT →';
+  }
+}
+
+// ═══════════════════════ BUILD ═══════════════════════
+function showBuild(){
+  if(buildQueue.length===0){showVerdict();return;}
+  phase='build'; buildStep=0; renderDots();
+  renderBuildStep();
+}
+
+function renderBuildStep(){
+  const c = CASES[caseIdx];
+  if(buildStep>=buildQueue.length){showVerdict();return;}
+  const ai = buildQueue[buildStep];
+  const a = c.adli[ai];
+  let blocksHTML = c.adli.map((ab,i)=>{
+    let cls = buildAnswered[i]?'ab built':
+      (ab.status==='yes'?'ab revealed-yes':ab.status==='partial'?'ab revealed-partial':
+        i===ai&&phase==='build'?'ab revealed-no':'ab revealed-no');
+    const icon = buildAnswered[i]?'✅':ab.status==='yes'?'✅':ab.status==='partial'?'⚠️':'❌';
+    return `<div class="${cls}">
+      <div class="ab-letter">${ab.letter}</div>
+      <div class="ab-word">${ab.word}</div>
+      <div class="ab-status">${icon}</div>
+    </div>`;
+  }).join('');
+  let optsHTML = a.bopts.map((o,oi)=>`
+    <button class="bopt" id="bopt${oi}" onclick="answerBuild(${oi})">
+      <span class="bopt-label">OPTION ${String.fromCharCode(65+oi)}</span>
+      ${o.text}
+    </button>`).join('');
+  document.getElementById('stage').innerHTML = `
+    <div class="case-screen">
+      <div class="act-label">ACT 3 OF 3 · BUILD THE GAPS (${buildStep+1} of ${buildQueue.length})</div>
+      <div class="case-header">
+        <div class="case-num">CASE ${c.id} OF ${CASES.length}</div>
+        <div class="case-dept">${c.dept} <span>— ${c.sub}</span></div>
+      </div>
+      <div class="adli-blocks">${blocksHTML}</div>
+      <div class="build-section">
+        <div class="build-q">🔧 <strong style="color:var(--gold)">${a.letter} — ${a.word}:</strong> ${a.bq}</div>
+        <div class="build-opts">${optsHTML}</div>
+        <div class="build-feedback" id="build-fb"></div>
+      </div>
+      <div class="nav-row">
+        <div class="phase-pill">Discuss as a group · Then choose</div>
+        <button class="nav-btn primary" id="next-build-btn" onclick="nextBuild()" disabled>
+          ${buildStep+1<buildQueue.length?'NEXT GAP →':'SEE VERDICT →'}
+        </button>
+      </div>
+    </div>`;
+}
+
+function answerBuild(oi){
+  const c = CASES[caseIdx];
+  const ai = buildQueue[buildStep];
+  const a = c.adli[ai];
+  const opt = a.bopts[oi];
+  document.querySelectorAll('.bopt').forEach(b=>b.disabled=true);
+  document.getElementById('bopt'+oi).classList.add(opt.correct?'correct':'wrong');
+  if(!opt.correct){
+    // find correct
+    a.bopts.forEach((o,i)=>{if(o.correct)document.getElementById('bopt'+i).classList.add('correct');});
+  }
+  const fb = document.getElementById('build-fb');
+  fb.className = 'build-feedback show '+(opt.correct?'ok':'no');
+  fb.innerHTML = opt.fb;
+  if(opt.correct||true) buildAnswered[ai]=true;
+  document.getElementById('next-build-btn').disabled=false;
+}
+
+function nextBuild(){
+  buildStep++;
+  if(buildStep>=buildQueue.length) showVerdict();
+  else renderBuildStep();
+}
+
+// ═══════════════════════ VERDICT ═══════════════════════
+function showVerdict(){
+  phase='verdict';
+  const c = CASES[caseIdx]; renderDots();
+  const v = c.verdict;
+  const letters = ['A','D','L','I'];
+  const words = ['APPROACH','DEPLOYMENT','LEARNING','INTEGRATION'];
+  const vKeys = ['A_v','D_v','L_v','I_v'];
+  const sKeys = ['A','D','L','I'];
+  let vbHTML = letters.map((l,i)=>{
+    const st = v[sKeys[i]];
+    const icon = st==='full'?'✅':st==='partial'?'⚠️':'⭐';
+    const label = st==='full'?'Present':'Built';
+    return `<div class="vb ${st}">
+      <div class="vb-letter">${l}</div>
+      <div class="vb-word">${words[i]}</div>
+      <div class="vb-verdict"><strong>${icon} ${label}</strong><br>${v[vKeys[i]]}</div>
+    </div>`;
+  }).join('');
+  const isLast = caseIdx>=CASES.length-1;
+  document.getElementById('stage').innerHTML = `
+    <div class="verdict-screen">
+      <div class="act-label">VERDICT · CASE ${c.id} OF ${CASES.length}</div>
+      <div class="verdict-title">${c.dept}: <span>${c.sub}</span></div>
+      <div class="verdict-grid">${vbHTML}</div>
+      <div class="baldrige-sentence">${c.verdict.sentence}</div>
+      <div class="nav-row">
+        ${caseIdx>0?`<button class="nav-btn" onclick="prevCase()">← PREVIOUS CASE</button>`:'<div></div>'}
+        ${isLast
+          ? `<button class="nav-btn primary" onclick="showTitle()">↩ START OVER</button>`
+          : `<button class="nav-btn primary" onclick="nextCase()">NEXT CASE →</button>`}
+      </div>
+    </div>`;
+}
+
+// ═══════════════════════ NAV ═══════════════════════
+function startCases(){caseIdx=0;showBrief();}
+function nextCase(){caseIdx++;showBrief();}
+function prevCase(){caseIdx--;showBrief();}
+
+// ═══════════════════════ INIT ═══════════════════════
+renderDots();
+showTitle();
+</script>
+</body>
+</html>
